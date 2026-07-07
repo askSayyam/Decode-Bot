@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DecodeBot | AI Chatbot with Memory</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- ============================= -->
+    <!-- Animated Background Layers    -->
+    <!-- ============================= -->
+    <div class="bg-layer">
+        <div class="bg-mesh"></div>
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+        <div class="bg-blob blob-3"></div>
+        <div class="bg-particles" id="particles"></div>
+    </div>
+
+    <!-- ============================= -->
+    <!-- App Shell                     -->
+    <!-- ============================= -->
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <span class="brand-icon">🤖</span>
+                    <span class="brand-name">DecodeBot</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-label">Project Information</h3>
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-key">Current Model</span>
+                        <span class="info-value">{{ model_name or "Gemini 2.5 Flash" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Memory</span>
+                        <span class="info-value pill pill-on">Enabled</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Messages</span>
+                        <span class="info-value" id="messageCounter">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section sidebar-section-grow">
+                <h3 class="sidebar-label">Session</h3>
+                <p class="sidebar-note">
+                    Conversations are held in memory for this session and used to give DecodeBot context about what you've already discussed.
+                </p>
+            </div>
+
+            <div class="sidebar-bottom">
+                <button class="btn-clear" id="clearChatBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Clear Chat
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Panel -->
+        <main class="chat-panel">
+
+            <!-- Header -->
+            <header class="chat-header">
+                <button class="mobile-sidebar-btn" id="mobileSidebarBtn" aria-label="Open sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+
+                <div class="header-title">
+                    <h1><span class="header-emoji">🤖</span> DecodeBot</h1>
+                    <p class="header-subtitle">AI Chatbot with Memory &mdash; Powered by Google Gemini</p>
+                </div>
+
+                <div class="header-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Online</span>
+                </div>
+            </header>
+
+            <!-- Chat Messages -->
+            <section class="chat-window" id="chatWindow">
+                <div class="chat-messages" id="chatMessages">
+
+                    <!-- Welcome message -->
+                    <div class="message bot-message">
+                        <div class="avatar bot-avatar">🤖</div>
+                        <div class="message-bubble bot-bubble">
+                            <p>Hey there! I'm <strong>DecodeBot</strong>, your AI assistant with memory. Ask me anything and I'll remember our conversation as we go.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Input Bar -->
+            <footer class="chat-input-area">
+                <form class="input-bar" id="chatForm">
+                    <textarea
+                        id="messageInput"
+                        class="message-input"
+                        placeholder="Ask DecodeBot anything..."
+                        rows="1"
+                        autocomplete="off"
+                    ></textarea>
+                    <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </form>
+                <p class="input-hint">Press <kbd>Enter</kbd> to send &bull; <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
