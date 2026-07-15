@@ -2,6 +2,14 @@
 
 A premium, ChatGPT-style web interface for an AI chatbot with memory, built with **Flask** and powered by the **Google Gemini API**.
 
+## Demo Video 
+
+
+
+https://github.com/user-attachments/assets/1cce98ef-3925-455f-b4cb-fb02db1ac264
+
+
+
 ## Features
 
 - Full Flask backend wired to your existing Gemini chat logic (conversation history kept in memory)
